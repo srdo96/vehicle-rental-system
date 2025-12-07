@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import config from ".";
-const pool = new Pool({ connectionString: config.CONNECTION_STR });
+export const pool = new Pool({ connectionString: config.CONNECTION_STR });
 
 const initDB = async () => {
     await pool.query(`
@@ -10,7 +10,7 @@ const initDB = async () => {
             email VARCHAR(100) UNIQUE NOT NULL,
             password TEXT NOT NULL,
             phone TEXT NOT NULL,
-            roll VARCHAR(30) DEFAULT 'customer'
+            role VARCHAR(30) DEFAULT 'customer'
         )
         `);
 

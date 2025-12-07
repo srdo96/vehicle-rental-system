@@ -1,5 +1,8 @@
 import bcrypt from "bcrypt";
 import { pool } from "../../config/db";
+import jwt from "jsonwebtoken";
+import config from "../../config";
+
 const signup = async (payload: Record<string, string>) => {
     const { name, password, phone, role } = payload;
     const email = payload.email?.toLowerCase();
@@ -10,6 +13,28 @@ const signup = async (payload: Record<string, string>) => {
     );
 };
 
-const signin = async () => {};
+const signin = async (payload: Record<string, string>) => {
+    const { email, password } = payload;
+    const result = await pool.query(`SELECT * FROM users WHERE email=$1`, [
+        email?.toLowerCase(),
+    ]);
+    if (result.rows.length === 0) null;
+
+    const user = result.rows[0];
+    const match = bcrypt.compare(password as string, user.password);
+    if (!match) null;
+    const token = jwt.sign(
+        {
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            phone: user.phone,
+        },
+        config.SECRET as string,
+        { expiresIn: "1d" }
+    );
+    delete user.password;
+    return { token, user };
+};
 
 export const authService = { signin, signup };

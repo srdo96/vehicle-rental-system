@@ -6,6 +6,7 @@ dotenv.config({ path: path.join(process.cwd(), ".env") });
 const config = {
     PORT: process.env.PORT,
     CONNECTION_STR: process.env.CONNECTION_STR,
+    SECRET: process.env.SECRET,
 };
 
 export default config;

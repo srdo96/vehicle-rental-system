@@ -10,10 +10,12 @@ const signup = async (req: Request, res: Response) => {
                 message: "Something wrong",
             });
         }
+        delete result.rows[0].password;
+
         res.status(201).json({
             success: true,
-            message: "Signup successfully",
-            data: result.rows,
+            message: "User registered successfully",
+            data: result.rows[0],
         });
     } catch (error: any) {
         res.status(500).json({

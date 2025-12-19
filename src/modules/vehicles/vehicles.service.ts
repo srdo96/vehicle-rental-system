@@ -27,9 +27,71 @@ const get_vehicles = async () => {
 const get_vehicles_by_id = async (vehicleId: string) => {
     return await pool.query(`SELECT * from vehicles WHERE id=$1`, [vehicleId]);
 };
+const update_vehicle_by_id = async (payload: any, vehicleId: string) => {
+    if (payload.id) throw new Error("ID can't update");
+
+    console.log(payload);
+    const {
+        vehicle_name,
+        type,
+        registration_number,
+        daily_rent_price,
+        availability_status,
+    } = payload;
+
+    // return payload;
+    let count = 1;
+    const values = [];
+    const queryVariable = [];
+
+    if (vehicle_name) {
+        values.push(vehicle_name);
+        queryVariable.push(`vehicle_name=$${count}`);
+        count++;
+    }
+    if (type) {
+        values.push(type);
+        queryVariable.push(`type=$${count}`);
+        count++;
+    }
+    if (registration_number) {
+        values.push(registration_number);
+        queryVariable.push(`registration_number=$${count}`);
+        count++;
+    }
+    if (daily_rent_price) {
+        values.push(daily_rent_price);
+        queryVariable.push(`daily_rent_price=$${count}`);
+        count++;
+    }
+    if (availability_status) {
+        values.push(availability_status);
+        queryVariable.push(`availability_status=$${count}`);
+        count++;
+    }
+    if (vehicleId) {
+        values.push(vehicleId);
+    }
+    console.log(
+        {
+            payload,
+            values,
+            queryVariable,
+        },
+        values.length
+    );
+
+    return await pool.query(
+        `UPDATE vehicles SET ${queryVariable.join(", ")} WHERE id=$${
+            queryVariable.length + 1
+        } RETURNING *`,
+        values
+    );
+};
 
 export const vehicles_service = {
     add_new_vehicles,
     get_vehicles,
     get_vehicles_by_id,
+    update_vehicle_by_id,
 };

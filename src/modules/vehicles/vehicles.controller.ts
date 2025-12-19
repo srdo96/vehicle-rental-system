@@ -25,7 +25,7 @@ const get_vehicles = async (req: Request, res: Response) => {
             message: result.rows.length
                 ? "Vehicles retrieved successfully"
                 : "No vehicles found",
-            data: result.rows[0],
+            data: result.rows,
         });
     } catch (error: any) {
         res.status(500).json({
@@ -60,8 +60,38 @@ const get_vehicles_by_id = async (req: Request, res: Response) => {
     }
 };
 
+const update_vehicle_by_id = async (req: Request, res: Response) => {
+    const vehicleId = req.params.vehicleId;
+
+    try {
+        const result = await vehicles_service.update_vehicle_by_id(
+            { ...req.body },
+            vehicleId as string
+        );
+        if (result.rows.length === 0) {
+            res.status(404).json({
+                success: false,
+                message: "No vehicles Found",
+                data: null,
+            });
+        } else {
+            res.status(200).json({
+                success: true,
+                message: "Vehicles fetched successfully",
+                data: result.rows[0],
+            });
+        }
+    } catch (error: any) {
+        res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
 export const vehiclesController = {
     add_new_vehicles,
     get_vehicles,
     get_vehicles_by_id,
+    update_vehicle_by_id,
 };

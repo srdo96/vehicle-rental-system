@@ -1,7 +1,8 @@
 import express, { Request, Response } from "express";
 import initDB from "./config/db";
 import { authRouter } from "./modules/auth/auth.routers";
-import { vehiclesController } from "./modules/vehicles/vehicles.controller";
+import { bookingRouter } from "./modules/bookings/booking.router";
+import { usersRoute } from "./modules/users/users.routers";
 import { vehiclesRouter } from "./modules/vehicles/vehicles.routers";
 
 const app = express();
@@ -14,6 +15,8 @@ app.get("/", (_req: Request, res: Response) => {
 
 app.use("/api/v1/auth/", authRouter);
 app.use("/api/v1/vehicles/", vehiclesRouter);
+app.use("/api/v1/users/", usersRoute);
+app.use("/api/v1/bookings/", bookingRouter);
 
 app.use((req: Request, res: Response) => {
     res.status(404).json({

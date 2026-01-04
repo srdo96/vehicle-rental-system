@@ -12,5 +12,10 @@ router.put(
     auth("admin"),
     vehiclesController.update_vehicle_by_id
 );
+router.delete(
+    "/:vehicleId",
+    auth("admin"),
+    vehiclesController.delete_vehicle_by_id
+);
 
 export const vehiclesRouter = router;

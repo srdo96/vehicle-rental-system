@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
-import { pool } from "../../config/db";
 import jwt from "jsonwebtoken";
 import config from "../../config";
+import { pool } from "../../config/db";
 
 const signup = async (payload: Record<string, string>) => {
     const { name, password, phone, role } = payload;
@@ -25,13 +25,14 @@ const signin = async (payload: Record<string, string>) => {
     if (!match) null;
     const token = jwt.sign(
         {
+            id: user.id,
             name: user.name,
             email: user.email,
             role: user.role,
             phone: user.phone,
         },
         config.SECRET as string,
-        { expiresIn: "1d" }
+        { expiresIn: "5d" }
     );
     delete user.password;
     return { token, user };

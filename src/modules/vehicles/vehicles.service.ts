@@ -27,10 +27,10 @@ const get_vehicles = async () => {
 const get_vehicles_by_id = async (vehicleId: string) => {
     return await pool.query(`SELECT * from vehicles WHERE id=$1`, [vehicleId]);
 };
+
 const update_vehicle_by_id = async (payload: any, vehicleId: string) => {
     if (payload.id) throw new Error("ID can't update");
 
-    console.log(payload);
     const {
         vehicle_name,
         type,
@@ -39,7 +39,6 @@ const update_vehicle_by_id = async (payload: any, vehicleId: string) => {
         availability_status,
     } = payload;
 
-    // return payload;
     let count = 1;
     const values = [];
     const queryVariable = [];
@@ -72,14 +71,6 @@ const update_vehicle_by_id = async (payload: any, vehicleId: string) => {
     if (vehicleId) {
         values.push(vehicleId);
     }
-    console.log(
-        {
-            payload,
-            values,
-            queryVariable,
-        },
-        values.length
-    );
 
     return await pool.query(
         `UPDATE vehicles SET ${queryVariable.join(", ")} WHERE id=$${
@@ -89,9 +80,21 @@ const update_vehicle_by_id = async (payload: any, vehicleId: string) => {
     );
 };
 
+const delete_vehicle_by_id = async (vehicle_id: string) => {
+    const vehicleInfo = await get_vehicles_by_id(vehicle_id);
+    if (vehicleInfo.rows[0].availability_status === "available") {
+        return await pool.query(`DELETE FROM vehicles WHERE id=$1`, [
+            vehicle_id,
+        ]);
+    } else {
+        throw Error("Vehicle is booked. Can't delete now.");
+    }
+};
+
 export const vehicles_service = {
     add_new_vehicles,
     get_vehicles,
     get_vehicles_by_id,
     update_vehicle_by_id,
+    delete_vehicle_by_id,
 };
